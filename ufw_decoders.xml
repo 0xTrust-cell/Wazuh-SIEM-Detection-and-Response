@@ -1,0 +1,6 @@
+<decoder name="ufw-block">
+  <parent>kernel</parent>
+  <prematch>[UFW BLOCK]</prematch>
+  <regex>SRC=(\S+) DST=(\S+) \.+ PROTO=(\S+) SPT=(\d+) DPT=(\d+)</regex>
+  <order>srcip,dstip,protocol,srcport,dstport</order>
+</decoder>

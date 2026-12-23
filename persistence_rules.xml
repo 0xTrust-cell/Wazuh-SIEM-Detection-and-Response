@@ -1,0 +1,10 @@
+<group name="local,audit,persistence,">
+  <rule id="100102" level="10">
+    <if_sid>80790</if_sid>
+    <field name="audit.file.name">^/etc/cron.d/</field>
+    <description>Possible persistence: cron file created: $(audit.file.name)</description>
+    <mitre>
+      <id>T1053.003</id>
+    </mitre>
+  </rule>
+</group>

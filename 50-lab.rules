@@ -1,0 +1,7 @@
+-w /etc/passwd -p wa -k audit-wazuh-w
+-w /etc/shadow -p wa -k audit-wazuh-w
+-w /etc/group -p wa -k audit-wazuh-w
+-w /etc/sudoers -p wa -k audit-wazuh-w
+-w /etc/sudoers.d -p wa -k audit-wazuh-w
+-w /etc/cron.d -p wa -k audit-wazuh-w
+-w /var/spool/cron/crontabs -p wa -k audit-wazuh-w
