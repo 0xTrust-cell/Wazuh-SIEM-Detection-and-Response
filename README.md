@@ -29,7 +29,7 @@ flowchart LR
     S -->|Active response| D
 ```
 
-![Wazuh overview](01-overview.png)
+![Wazuh overview](screenshots/01-overview.png)
 
 ## 1. Baseline
 
@@ -37,19 +37,19 @@ flowchart LR
 
 110 passed, 116 failed, 53 not applicable, score 48%.
 
-![CIS baseline](02-cis-baseline.png)
+![CIS baseline](screenshots/02-cis-baseline.png)
 
 ### Vulnerability detection
 
 780 findings: 50 critical, 255 high, 264 medium, 32 low, 179 pending evaluation. They came from two packages: the Linux kernel image (632) and Firefox (148). These counts are unverified scanner output. Patching and rescanning are not part of this report.
 
-![Vulnerability baseline](03-vuln-baseline.png)
+![Vulnerability baseline](screenshots/03-vuln-baseline.png)
 
 ### Alert triage
 
-![Alerts at baseline](04-alerts-baseline.png)
-![Alerts including two failed logins](05-alerts-triage.png)
-![Failed login events](06-failed-logins.png)
+![Alerts at baseline](screenshots/04-alerts-baseline.png)
+![Alerts including two failed logins](screenshots/05-alerts-triage.png)
+![Failed login events](screenshots/06-failed-logins.png)
 
 | Time | Rule | Verdict | Reason |
 |---|---|---|---|
@@ -66,17 +66,17 @@ flowchart LR
 
 After these changes: 130 passed, 140 failed, 9 not applicable, score still 48%. The new services made 44 previously skipped checks applicable, so passes rose by 20 and failures by 24.
 
-![CIS after changes](07-cis-after.png)
+![CIS after changes](screenshots/07-cis-after.png)
 
 ## 3. Visibility
 
-Added [audit rules](50-lab.rules) for account, sudo and cron files, then configured the [agent](agent_ossec_additions.xml) to collect audit logs and monitor `/opt/labdata` in real time.
+Added [audit rules](wazuh/50-lab.rules) for account, sudo and cron files, then configured the [agent](wazuh/agent_ossec_additions.xml) to collect audit logs and monitor `/opt/labdata` in real time.
 
-![Audit test](08-audit-test.png)
+![Audit test](screenshots/08-audit-test.png)
 
 Appending text to a mock payroll file raised rule 550.
 
-![File integrity alert](09-fim-alert.png)
+![File integrity alert](screenshots/09-fim-alert.png)
 
 ## 4. Attacks, detection and response
 
@@ -89,21 +89,21 @@ sudo nmap -sV -p 22 192.168.12.136
 
 Only port 22 was open. UFW logged blocked connections, but searching Wazuh for the attacker's IP returned nothing. (The Kali clock was set to UTC-5, so it reads one hour ahead.)
 
-![Nmap results](10-nmap.png)
-![UFW log](11-ufw-log.png)
-![No Wazuh results](12-scan-missed.png)
+![Nmap results](screenshots/10-nmap.png)
+![UFW log](screenshots/11-ufw-log.png)
+![No Wazuh results](screenshots/12-scan-missed.png)
 
 **Root cause:** `wazuh-logtest` showed that the source IP and ports were not being extracted from the UFW line.
 
-![Log test before](13-logtest-before.png)
+![Log test before](screenshots/13-logtest-before.png)
 
-**Fix:** added ufw.log to the agent's log collection, wrote a [decoder](ufw_decoders.xml) and two [rules](ufw_rules.xml). Rule 100101 fires on repeated blocks from one source within 60 seconds.
+**Fix:** added ufw.log to the agent's log collection, wrote a [decoder](wazuh/ufw_decoders.xml) and two [rules](wazuh/ufw_rules.xml). Rule 100101 fires on repeated blocks from one source within 60 seconds.
 
 The dashboard rejected a file name with an extra dot, so I renamed it with an underscore.
 
-![File name error](14-filename-error.png)
-![Log test after](15-logtest-after.png)
-![Port scan detected](16-scan-detected.png)
+![File name error](screenshots/14-filename-error.png)
+![Log test after](screenshots/15-logtest-after.png)
+![Port scan detected](screenshots/16-scan-detected.png)
 
 ### SSH brute force
 
@@ -114,17 +114,17 @@ hydra -l sysadmin -P pass.txt -t 4 ssh://192.168.12.136
 
 Built-in rule 5763 fired at 17:16:44.
 
-![Brute force detection](17-bruteforce.png)
+![Brute force detection](screenshots/17-bruteforce.png)
 
-**Response:** configured [Active Response](manager_active_response.xml) to run `firewall-drop` for 180 seconds on rule 5763.
+**Response:** configured [Active Response](wazuh/manager_active_response.xml) to run `firewall-drop` for 180 seconds on rule 5763.
 
 **Troubleshooting:** the first attempt did not block. The agent's response log showed the script never ran, and the block was missing from the manager configuration.
 
-![Response not running](18-response-not-running.png)
+![Response not running](screenshots/18-response-not-running.png)
 
 After adding it and restarting the manager, the block was logged (rule 651) under 2 seconds after the brute-force alert.
 
-![Host blocked](19-host-blocked.png)
+![Host blocked](screenshots/19-host-blocked.png)
 
 ### Persistence
 
@@ -138,11 +138,11 @@ echo '*/5 * * * * root /bin/true' | sudo tee /etc/cron.d/labpersist
 
 The new user raised level 8 alerts, but the cron file rated only level 3.
 
-![Persistence alerts](20-persistence.png)
+![Persistence alerts](screenshots/20-persistence.png)
 
-**Fix:** custom [rule 100102](persistence_rules.xml). I recreated the cron file to confirm it.
+**Fix:** custom [rule 100102](wazuh/persistence_rules.xml). I recreated the cron file to confirm it.
 
-![Cron rule](21-cron-rule.png)
+![Cron rule](screenshots/21-cron-rule.png)
 
 ## Limitations
 
